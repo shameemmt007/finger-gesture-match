@@ -173,3 +173,33 @@
     right: 6px;
   }
 }
+
+
+
+
+
+.camera-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.camera-action-button--success {
+  background: #16a34a;
+}
+
+.camera-action-button--amber {
+  background: #d97706;
+}
+
+.camera-action-button:hover {
+  opacity: 0.9;
+}

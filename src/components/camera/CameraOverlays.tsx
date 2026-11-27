@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Camera, CameraOff, LoaderCircle, RefreshCw, ShieldCheck } from 'lucide-react';
-import { Button } from '@/components/ui';
 import type { ErrorGuidance } from '@/services/camera/errorMessages';
 import './camera.css';
 
@@ -15,9 +14,10 @@ export function CameraPermissionPrompt({ onEnable }: { onEnable: () => void }) {
           Your browser will ask for permission. Video is analysed on this device only and is never recorded or
           uploaded.
         </p>
-        <Button variant="success" size="lg" glow onClick={onEnable} icon={<Camera size={18} aria-hidden="true" />}>
-          Enable Camera & Begin
-        </Button>
+        <button type="button" onClick={onEnable} className="camera-action-button camera-action-button--success">
+          <Camera size={18} aria-hidden="true" />
+            Enable Camera & Begin
+        </button>
         <p className="camera-view__hints" style={{ listStyle: 'none', padding: 0 }}>
           <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
             <ShieldCheck size={16} aria-hidden="true" /> Stand about 1.5–2 m away with your upper body in view.
@@ -55,9 +55,10 @@ export function CameraErrorOverlay({ guidance, onRetry, extra }: { guidance: Err
             <li key={h}>{h}</li>
           ))}
         </ul>
-        <Button variant="amber" onClick={onRetry} icon={<RefreshCw size={18} aria-hidden="true" />}>
+        <button type="button" onClick={onRetry} className="camera-action-button camera-action-button--amber">
+        <RefreshCw size={18} aria-hidden="true" />
           Try again
-        </Button>
+        </button>
         {extra}
       </div>
     </div>
