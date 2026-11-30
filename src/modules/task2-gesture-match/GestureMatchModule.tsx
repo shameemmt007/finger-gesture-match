@@ -1,10 +1,13 @@
+import './gestureMatch.css'
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CameraView } from '@/components/camera/CameraView';
 import { useCamera } from '@/hooks/useCamera';
 import { useTracker } from '@/hooks/useTracker';
 
-import { getFingerStates, isGestureMatched } from './analytics';
+import { getFingerStates, isGestureMatched, targetGestures } from './analytics';
+
+
 
 function GestureMatchModule() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -12,6 +15,26 @@ function GestureMatchModule() {
 
   const camera = useCamera(videoRef);
   const cameraActive = camera.status === 'active';
+
+
+  const [currentChallenge, setCurrentChallenge] = useState(0);
+  const targetGesture = targetGestures[currentChallenge];
+
+  const [score, setScore] = useState(0);
+  const scoredChallenges = useRef<number[]>([]);
+
+  const [completedChallenges, setCompletedChallenges] = useState<number[]>([])
+
+  const allChallengesCompleted = completedChallenges.length === targetGestures.length;
+
+
+  const handlePlayAgain = () =>{
+    setCurrentChallenge(0)
+    setScore(0)
+    setCompletedChallenges([])
+    scoredChallenges.current = ([])
+  }
+
 
   const tracker = useTracker({
     kind: 'hands',
@@ -26,20 +49,39 @@ function GestureMatchModule() {
     ? getFingerStates(hand.landmarks,hand.handedness)
     : null;
 
-  const targetGesture = {
-    thumb: true,
-    index: true,
-    middle: true,
-    ring: true,
-    pinky: true,
-  };
 
   const isMatched = fingerStates
-    ? isGestureMatched(fingerStates, targetGesture): false;
+    ? isGestureMatched(fingerStates, targetGesture.fingers): false;
+
+    useEffect(()=>{
+      if (isMatched && !scoredChallenges.current.includes(currentChallenge)) {
+        setScore((previous)=>previous+10);
+        scoredChallenges.current.push(currentChallenge)
+
+        setCompletedChallenges((previous)=>[
+          ...previous,currentChallenge
+        ])
+      }
+    },[isMatched, currentChallenge])
+
+
 
   return (
     <div>
       <h1>Finger Gesture Match</h1>
+
+      <h2>score{score}</h2>
+
+      <h2>Challenge Progress</h2>
+
+      <p>compleated: {completedChallenges.length} / {targetGestures.length}</p>
+      <progress value={completedChallenges.length} max={targetGestures.length} />
+
+      <h2>Target Gesture: {targetGesture.name}</h2>
+
+      {Object.entries(targetGesture.fingers).map(([finger, extended])=>(
+        <p key={finger}>{finger}: {extended ? "Extended":"Folded"}</p>
+      ))}
 
       <CameraView
         videoRef={videoRef}
@@ -71,6 +113,28 @@ function GestureMatchModule() {
 
       <h2>Gesture Match</h2>
         <p>{isMatched ? 'Gesture Matched!' : 'Keep Trying!'}</p>
+
+      <button
+        onClick={() =>
+          setCurrentChallenge((previous) =>
+            (previous + 1) % targetGestures.length)
+          }
+        >
+          Next Challenge
+      </button>
+
+      {allChallengesCompleted && (
+        <div className="completion-screen">
+          <h2>🎉 Congratulations!</h2>
+          <p>You completed all challenges!</p>
+          <h3>Final Score: {score}</h3>
+          <p>
+            Completed: {completedChallenges.length} / {targetGestures.length}
+          </p>
+        </div>
+      )}
+
+      <button onClick={handlePlayAgain}>PlayAgain</button>
 
       {tracker.error && <p>{tracker.error.message}</p>}
     </div>

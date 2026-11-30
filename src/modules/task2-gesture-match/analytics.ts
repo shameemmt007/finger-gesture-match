@@ -52,3 +52,37 @@ export function isGestureMatched(
     current.pinky === target.pinky
   );
 }
+
+
+export const targetGestures = [
+  {
+    name: 'Index Finger',
+    fingers: {
+      thumb: false,
+      index: true,
+      middle: false,
+      ring: false,
+      pinky: false,
+    },
+  },
+  {
+    name: 'Open Hand',
+    fingers: {
+      thumb: true,
+      index: true,
+      middle: true,
+      ring: true,
+      pinky: true,
+    },
+  },
+  {
+    name: 'Fist',
+    fingers: {
+      thumb: false,
+      index: false,
+      middle: false,
+      ring: false,
+      pinky: false,
+    },
+  },
+];
