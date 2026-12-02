@@ -27,6 +27,8 @@ function GestureMatchModule() {
 
   const allChallengesCompleted = completedChallenges.length === targetGestures.length;
 
+  const isCurrentChallengesCompleated = completedChallenges.includes(currentChallenge)
+
 
   const handlePlayAgain = () =>{
     setCurrentChallenge(0)
@@ -49,6 +51,12 @@ function GestureMatchModule() {
     ? getFingerStates(hand.landmarks,hand.handedness)
     : null;
 
+  const gestureIcons: Record<string, string> = {
+    "Index Finger": "☝️",
+    "Open Hand": "🖐️",
+    "Fist": "✊",
+  };
+
 
   const isMatched = fingerStates
     ? isGestureMatched(fingerStates, targetGesture.fingers): false;
@@ -67,77 +75,123 @@ function GestureMatchModule() {
 
 
   return (
-    <div>
-      <h1>Finger Gesture Match</h1>
 
-      <h2>score{score}</h2>
+    <main className='game-screen'>
+      <div className='camera-hidden' aria-hidden = 'true'>
+        <CameraView
+          videoRef={videoRef}
+          canvasRef={canvasRef}
+          live={cameraActive}
+        />
+      </div>
 
-      <h2>Challenge Progress</h2>
+      <header className='game-header'>
+        <div className='game-logo'>✨ Finger Adventure</div>
 
-      <p>compleated: {completedChallenges.length} / {targetGestures.length}</p>
-      <progress value={completedChallenges.length} max={targetGestures.length} />
+        <div className='game-score'>⭐ {score} Points</div>
+      </header>
 
-      <h2>Target Gesture: {targetGesture.name}</h2>
-
-      {Object.entries(targetGesture.fingers).map(([finger, extended])=>(
-        <p key={finger}>{finger}: {extended ? "Extended":"Folded"}</p>
-      ))}
-
-      <CameraView
-        videoRef={videoRef}
-        canvasRef={canvasRef}
-        live={cameraActive}
-      />
-
-      <button
-        onClick={() => void camera.start(camera.deviceId)}
-        disabled={cameraActive || camera.status === 'starting'}
-      >
-        Start Camera
-      </button>
-
-      <button onClick={camera.stop} disabled={!cameraActive}>
-        Stop Camera
-      </button>
-
-      <p>Camera status: {camera.status}</p>
-      <p>Tracking status: {tracker.status}</p>
-
-      <h2>Finger Detection</h2>
-
-      {fingerStates ? (
-        <pre>{JSON.stringify(fingerStates, null, 2)}</pre>
-      ) : (
-        <p>Show your hand to the camera.</p>
-      )}
-
-      <h2>Gesture Match</h2>
-        <p>{isMatched ? 'Gesture Matched!' : 'Keep Trying!'}</p>
-
-      <button
-        onClick={() =>
-          setCurrentChallenge((previous) =>
-            (previous + 1) % targetGestures.length)
-          }
-        >
-          Next Challenge
-      </button>
-
-      {allChallengesCompleted && (
-        <div className="completion-screen">
-          <h2>🎉 Congratulations!</h2>
-          <p>You completed all challenges!</p>
-          <h3>Final Score: {score}</h3>
-          <p>
-            Completed: {completedChallenges.length} / {targetGestures.length}
-          </p>
+      <section className='game-world'>
+        <div className='game-level'>
+          LEVEL{currentChallenge+1}
         </div>
-      )}
 
-      <button onClick={handlePlayAgain}>PlayAgain</button>
+        <div className='game-character'>
+          🧙‍♂️
+        </div>
 
-      {tracker.error && <p>{tracker.error.message}</p>}
-    </div>
+        <h1>Ready for an Adventure?</h1>
+
+        <p className='game-description'>
+          Help our little wizard compleate the finger challenges!
+        </p>
+
+
+        <div className='gesture-display'>
+          <div className='gesture-icon'>
+            {gestureIcons[targetGesture.name]}
+          </div>
+
+          <h2>{targetGesture.name}</h2>
+          <p>Show this hand gesture to complete your mission!</p>
+
+        </div>
+
+
+
+        <div className='game-status'>
+          {cameraActive ? '🟢 Camera tracking active': '📷 Camera needs permission to start'}
+        </div>
+
+
+        {!cameraActive && !allChallengesCompleted && (
+          <button className='game-button'
+            onClick={()=> void camera.start(camera.deviceId)}
+            disabled={camera.status === 'starting'}
+          >{camera.status === 'starting' ? 'starting Camera...' : '🚀 Start Adventure'}</button>
+        )}
+
+        {cameraActive && !allChallengesCompleted && (
+          <>
+            <div className="game-feedback">
+              {isMatched
+                ? '🎉 Amazing! You matched the gesture!'
+                : '💪 Try the gesture to earn a star!'}
+            </div>
+
+            <button
+              className="game-button"
+              onClick={() =>
+                setCurrentChallenge((previous) =>
+                  (previous + 1) % targetGestures.length
+                )
+              }
+              disabled={!isCurrentChallengesCompleated}
+            >
+              Next Challenge ➜
+            </button>
+          </>
+        )}
+
+
+        <div className='game-progress'>
+          <div className='progress-label'>
+            <span>Adventure Progress</span>
+            <span>
+              {completedChallenges.length}/{targetGestures.length}
+            </span>
+          </div>
+
+          <progress
+            value={completedChallenges.length}
+            max={targetGestures.length}
+          />
+        </div>
+
+        {allChallengesCompleted && (
+          <div className='completion-screen'>
+            <h2>🏆 You Did It!</h2>
+            <p>You completed every challenge!</p>
+            <h3>⭐ Final Score: {score}</h3>
+
+            <button
+              className="game-button"
+              onClick={handlePlayAgain}
+            >
+              Play Again 🔄
+            </button>
+          </div>
+        )}
+
+        {tracker.error && (
+          <p className="game-error">
+            {tracker.error.message}
+          </p>
+        )}
+
+      </section>
+
+    </main>
   );
 }
 
