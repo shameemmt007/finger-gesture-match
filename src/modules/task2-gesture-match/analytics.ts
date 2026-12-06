@@ -39,6 +39,102 @@ export function isThumbExtended(
   return thumbTip.x > thumbIp.x + 0.02;
 }
 
+export function isThumbUp(landmarks: Landmark[],fingers:ReturnType<typeof getFingerStates>): boolean{
+  const thumbTip = landmarks[4]
+  const thumbIp = landmarks[3]
+
+  const thumbPointingUp =  thumbTip.y < thumbIp.y - 0.04
+
+  return (
+    thumbPointingUp && 
+    !fingers.index &&
+    !fingers.middle &&
+    !fingers.ring &&
+    !fingers.pinky
+  );
+
+}
+
+export function getThumbIndexDistance(landmarks: Landmark[]): number{
+  const thumbTip = landmarks[4];
+  const indexTip = landmarks[8];
+
+  const dx = thumbTip.x - indexTip.x
+  const dy = thumbTip.y - indexTip.y
+
+  return Math.sqrt(dx*dx + dy*dy)
+}
+
+export function isOkSign(landmarks: Landmark[]): boolean{
+  return getThumbIndexDistance(landmarks) < 0.04;
+}
+
+export function detectGesture(landmarks: Landmark[],handedness: 'Left'|'Right'): string|null{
+
+  const fingers = getFingerStates(landmarks, handedness)
+
+  
+  const thumbIndexDistance = getThumbIndexDistance(landmarks)
+
+   if (
+    isThumbUp(landmarks, fingers)
+  ) {
+    return 'Thumbs Up';
+  }
+
+  
+  if (
+    fingers.index &&
+    fingers.middle &&
+    !fingers.ring &&
+    !fingers.pinky
+  ) {
+    return 'Victory';
+  }
+
+  
+  if (
+    fingers.index &&
+    !fingers.middle &&
+    !fingers.ring &&
+    !fingers.pinky
+  ) {
+    return 'Index Finger';
+  }
+
+  
+  if (
+    fingers.thumb &&
+    fingers.index &&
+    fingers.middle &&
+    fingers.ring &&
+    fingers.pinky
+  ) {
+    return 'Open Hand';
+  }
+
+
+  if (
+    thumbIndexDistance < 0.04 &&
+    fingers.middle &&
+    fingers.ring &&
+    fingers.pinky
+  ) {
+    return 'OK Sign';
+  }
+  if (
+    !fingers.index &&
+    !fingers.middle &&
+    !fingers.ring &&
+    !fingers.pinky &&
+    !isThumbUp(landmarks, fingers)
+  ) {
+    return 'Fist'
+  }
+
+  return null;
+}
+
 
 export function isGestureMatched(
   current: ReturnType<typeof getFingerStates>,
@@ -55,34 +151,10 @@ export function isGestureMatched(
 
 
 export const targetGestures = [
-  {
-    name: 'Index Finger',
-    fingers: {
-      thumb: false,
-      index: true,
-      middle: false,
-      ring: false,
-      pinky: false,
-    },
-  },
-  {
-    name: 'Open Hand',
-    fingers: {
-      thumb: true,
-      index: true,
-      middle: true,
-      ring: true,
-      pinky: true,
-    },
-  },
-  {
-    name: 'Fist',
-    fingers: {
-      thumb: false,
-      index: false,
-      middle: false,
-      ring: false,
-      pinky: false,
-    },
-  },
+  { name: 'Thumbs Up' },
+  { name: 'Victory' },
+  { name: 'Index Finger' },
+  { name: 'Open Hand' },
+  { name: 'OK Sign' },
+  { name: 'Fist' },
 ];
